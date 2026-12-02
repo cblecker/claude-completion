@@ -1,5 +1,5 @@
 # claude bash completion                                   -*- shell-script -*-
-# Generated from Claude Code v2.1.333
+# Generated from Claude Code v2.1.334
 # https://github.com/cblecker/claude-completion
 # Requires bash-completion@2
 
@@ -200,7 +200,7 @@ _comp_cmd_claude__complete()
             _comp_compgen -- -W "--help -h"
             ;;
         "claude gateway")
-            _comp_compgen -- -W "--config --help -h"
+            _comp_compgen -- -W "--check --config --help -h"
             ;;
         "claude import")
             _comp_compgen -- -W "--dry-run --help --yes -h"
@@ -639,6 +639,9 @@ _comp_cmd_claude__flag_values()
             ;;
         "claude gateway")
             case "$prev" in
+                --check)
+                    return 0
+                    ;;
                 --config)
                     _comp_compgen_filedir
                     return 0

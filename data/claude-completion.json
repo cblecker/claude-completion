@@ -1,5 +1,5 @@
 {
-  "version": "2.1.333",
+  "version": "2.1.334",
   "commands": {
     "claude": {
       "flags": {
@@ -485,6 +485,10 @@
     },
     "claude gateway": {
       "flags": {
+        "--check": {
+          "type": "value",
+          "repeatable": true
+        },
         "--config": {
           "type": "file"
         },
