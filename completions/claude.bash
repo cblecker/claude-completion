@@ -1,5 +1,5 @@
 # claude bash completion                                   -*- shell-script -*-
-# Generated from Claude Code v2.1.334
+# Generated from Claude Code v2.1.335
 # https://github.com/cblecker/claude-completion
 # Requires bash-completion@2
 
@@ -220,7 +220,7 @@ _comp_cmd_claude__complete()
             fi
             ;;
         "claude mcp add")
-            _comp_compgen -- -W "--callback-port --client-id --client-secret --env --header --help --scope --transport -H -e -h -s -t"
+            _comp_compgen -- -W "--callback-port --client-id --client-secret --env --header --help --scope --transport --web -H -e -h -s -t"
             ;;
         "claude mcp add-from-claude-desktop")
             _comp_compgen -- -W "--help --scope -h -s"
