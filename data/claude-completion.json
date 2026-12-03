@@ -1,5 +1,5 @@
 {
-  "version": "2.1.334",
+  "version": "2.1.335",
   "commands": {
     "claude": {
       "flags": {
@@ -592,6 +592,9 @@
             "sse",
             "http"
           ]
+        },
+        "--web": {
+          "type": "bool"
         }
       },
       "subcommands": []
