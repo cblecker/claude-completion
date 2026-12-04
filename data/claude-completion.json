@@ -1,5 +1,5 @@
 {
-  "version": "2.1.335",
+  "version": "2.1.336",
   "commands": {
     "claude": {
       "flags": {
