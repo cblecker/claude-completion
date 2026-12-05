@@ -1,5 +1,5 @@
 {
-  "version": "2.1.336",
+  "version": "2.1.337",
   "commands": {
     "claude": {
       "flags": {
@@ -267,6 +267,7 @@
         }
       },
       "subcommands": [
+        "accept-program",
         "agents",
         "attach",
         "auth",
@@ -289,6 +290,15 @@
         "update",
         "upgrade"
       ]
+    },
+    "claude accept-program": {
+      "flags": {
+        "--help": {
+          "type": "bool",
+          "short": "-h"
+        }
+      },
+      "subcommands": []
     },
     "claude agents": {
       "flags": {
