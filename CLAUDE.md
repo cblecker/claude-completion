@@ -16,8 +16,8 @@
 - `make parse` — run parser against live `claude --help`, produces JSON + VERSION
 - `make generate` — read JSON, produce bash completion script
 - `make update` — parse + generate (used by automation)
-- `make validate` — check JSON validity + bash syntax
-- `make test` — validate + run parser unit tests + completion tests
+- `make validate` — check JSON validity, VERSION format + bash syntax
+- `make test` — validate + run parser and generator unit tests + completion tests
 - `make verify-generation` — ensure generated script matches data (no manual edits)
 
 ## License
