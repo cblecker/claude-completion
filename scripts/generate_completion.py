@@ -3,6 +3,39 @@
 
 import json
 import os
+import re
+import sys
+
+# Tokens from upstream help text are written unescaped into the sourced bash
+# script (case patterns and word-expanded `compgen -W` lists), so anything
+# outside these classes is rejected.
+VERSION_RE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-.][0-9A-Za-z.-]+)?")
+PATH_WORD_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]*")
+FLAG_RE = re.compile(r"--?[A-Za-z0-9][A-Za-z0-9-]*")
+WORD_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._:@/+=-]*")
+
+
+def validate(data):
+    """Return a list of tokens in data that are unsafe to emit into bash."""
+    errors = []
+
+    def check(regex, value, what):
+        if not isinstance(value, str) or not regex.fullmatch(value):
+            errors.append(f"{what}: {value!r}")
+
+    check(VERSION_RE, data.get("version"), "version")
+    for path, cmd in data["commands"].items():
+        for word in path.split(" "):
+            check(PATH_WORD_RE, word, "command path")
+        for sub in cmd.get("subcommands", []):
+            check(WORD_RE, sub, f"{path} subcommand")
+        for flag, info in cmd.get("flags", {}).items():
+            check(FLAG_RE, flag, f"{path} flag")
+            if "short" in info:
+                check(FLAG_RE, info["short"], f"{path} {flag} short")
+            for choice in info.get("choices", []):
+                check(WORD_RE, choice, f"{path} {flag} choice")
+    return errors
 
 
 def generate():
@@ -11,6 +44,12 @@ def generate():
 
     with open(data_path) as f:
         data = json.load(f)
+
+    errors = validate(data)
+    if errors:
+        for e in errors:
+            print(f"unsafe token: {e}", file=sys.stderr)
+        sys.exit(1)
 
     version = data["version"]
     commands = data["commands"]

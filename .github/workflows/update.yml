@@ -62,7 +62,9 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-  update:
+  # Runs the freshly published npm package, so it holds no secrets and passes
+  # on only the two data files. claude.bash is regenerated in publish.
+  generate:
     needs: check
     if: needs.check.outputs.changed == 'true' && needs.check.outputs.exists != 'true'
     runs-on: ubuntu-latest
@@ -92,6 +94,73 @@ jobs:
 
       - name: Validate
         run: make validate
+
+      - name: Upload completion data
+        uses: actions/upload-artifact@v7
+        with:
+          name: completion-data
+          path: |
+            data/claude-completion.json
+            data/VERSION
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [check, generate]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ">=3.14"
+
+      - name: Download completion data
+        uses: actions/download-artifact@v8
+        with:
+          name: completion-data
+          path: ${{ runner.temp }}/artifact
+
+      - name: Check and copy completion data
+        env:
+          ARTIFACT: ${{ runner.temp }}/artifact
+          LATEST_VERSION: ${{ needs.check.outputs.latest }}
+        run: |
+          FOUND=$(cd "$ARTIFACT" && find . -mindepth 1 | LC_ALL=C sort | tr '\n' ' ')
+          if [ "$FOUND" != "./VERSION ./claude-completion.json " ]; then
+            echo "::error::Unexpected artifact contents: $FOUND"
+            exit 1
+          fi
+          for f in VERSION claude-completion.json; do
+            if [ -L "$ARTIFACT/$f" ] || [ ! -f "$ARTIFACT/$f" ]; then
+              echo "::error::$f is not a regular file"
+              exit 1
+            fi
+          done
+          if [ "$(cat "$ARTIFACT/VERSION")" != "$LATEST_VERSION" ]; then
+            echo "::error::VERSION does not match $LATEST_VERSION"
+            exit 1
+          fi
+          cp "$ARTIFACT/VERSION" data/VERSION
+          cp "$ARTIFACT/claude-completion.json" data/claude-completion.json
+
+      - name: Generate and validate
+        run: make generate validate
+
+      - name: Check changed files
+        run: |
+          CHANGED=$(git status --porcelain | awk '{print $2}' | sort | tr '\n' ' ')
+          ALLOWED=" completions/claude.bash data/VERSION data/claude-completion.json "
+          for f in $CHANGED; do
+            case "$ALLOWED" in
+              *" $f "*) ;;
+              *) echo "::error::Unexpected change: $f"; exit 1 ;;
+            esac
+          done
 
       - name: Generate App Token
         id: app-token
