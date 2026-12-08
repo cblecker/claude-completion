@@ -31,7 +31,7 @@ jobs:
         id: version-check
         run: |
           CURRENT_VERSION=$(cat data/VERSION)
-          LATEST_VERSION=$(npm view @anthropic-ai/claude-code version)
+          LATEST_VERSION=$(npm view @anthropic-ai/claude-code dist-tags.next)
           echo "current=$CURRENT_VERSION" >> "$GITHUB_OUTPUT"
           echo "latest=$LATEST_VERSION" >> "$GITHUB_OUTPUT"
           if [ "$CURRENT_VERSION" = "$LATEST_VERSION" ]; then
