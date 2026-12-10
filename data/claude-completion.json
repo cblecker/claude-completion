@@ -1,5 +1,5 @@
 {
-  "version": "2.1.340",
+  "version": "2.1.341",
   "commands": {
     "claude": {
       "flags": {
@@ -12,6 +12,9 @@
         },
         "--agents": {
           "type": "file"
+        },
+        "--allow-account-switch": {
+          "type": "bool"
         },
         "--allow-dangerously-skip-permissions": {
           "type": "bool"
