@@ -1,5 +1,5 @@
 # claude bash completion                                   -*- shell-script -*-
-# Generated from Claude Code v2.1.346
+# Generated from Claude Code v2.1.347
 # https://github.com/cblecker/claude-completion
 # Requires bash-completion@2
 
