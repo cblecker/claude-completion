@@ -19,11 +19,13 @@ update: parse generate
 # Validate JSON and bash syntax
 validate:
 	python3 -c "import json; json.load(open('$(COMPLETION_DATA)'))"
+	python3 scripts/check_version.py $(VERSION_FILE) $(COMPLETION_DATA)
 	bash -n $(COMPLETION_SCRIPT)
 
 # Run completion tests
 test: validate
 	python3 scripts/test_parse_help.py
+	python3 scripts/test_generate_completion.py
 	bash scripts/test_completion.sh
 
 # Verify generated script matches data (no manual edits)
